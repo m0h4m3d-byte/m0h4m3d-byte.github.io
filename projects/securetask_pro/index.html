@@ -17,12 +17,24 @@
                     <li><a href="#tasks">My Tasks</a></li>
                     <li><a href="#about">About</a></li>
                     <li><a href="#contact">Contact</a></li>
-                    </ul>
+                </ul>
             </nav>
         </div>
     </header>
 
     <main class="main-content container">
+        <section id="vault" class="vault-section">
+            <h2><i class="fas fa-key"></i> Vault</h2>
+            <p class="vault-note" id="vault-note">Loading...</p>
+            <form class="vault-form" id="vault-form">
+                <input type="password" id="passphrase" placeholder="Vault passphrase">
+                <input type="password" id="passphrase-confirm" placeholder="Repeat passphrase" hidden>
+                <button type="submit" id="unlock-btn">Unlock</button>
+            </form>
+            <button type="button" id="lock-btn" hidden>Lock vault</button>
+            <p class="vault-status" id="vault-status" role="status"></p>
+        </section>
+
         <section id="tasks" class="task-section">
             <h2>Your Secure Tasks <i class="fas fa-clipboard-list"></i></h2>
             <div class="task-input">
@@ -35,8 +47,8 @@
 
         <section id="about" class="about-section">
             <h2>About SecureTask Pro</h2>
-            <p>SecureTask Pro is designed with your privacy in mind, offering a robust platform for managing your daily tasks. While this version demonstrates frontend functionality and local storage persistence, a full production deployment would include strong backend encryption, secure user authentication (JWT), and persistent data storage in a PostgreSQL database.</p>
-            <p>Our commitment is to combine seamless user experience with top-tier security principles, ensuring your information remains confidential and accessible only to you.</p>
+            <p>Tasks are encrypted in the browser with AES-256-GCM before they are saved to local storage. The key comes from your passphrase (PBKDF2-SHA-256) and never leaves the page, so the saved data cannot be read without it.</p>
+            <p>What this does not cover: a script running on this page could read your tasks while the vault is unlocked, and a lost passphrase means the saved tasks cannot be recovered. A production build would add accounts so a vault can sync between devices, keeping the key on the client.</p>
         </section>
 
         <section id="contact" class="contact-section">
@@ -53,11 +65,12 @@
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2025 SecureTask Pro. All rights reserved.</p>
+            <p>&copy; 2026 SecureTask Pro. All rights reserved.</p>
             <p>Built with <i class="fas fa-heart"></i> and a focus on security.</p>
         </div>
     </footer>
 
+    <script src="secure-vault.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
