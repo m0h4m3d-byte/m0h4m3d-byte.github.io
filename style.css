@@ -383,7 +383,7 @@ section:nth-child(even) {
 }
 
 .hero-btn-ghost {
-  bordere: 2px solid var(--white);
+  border: 2px solid var(--white);
   color: var(--white);
 }
 
