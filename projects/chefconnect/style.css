@@ -369,3 +369,7 @@ section h2 i {
         padding: 25px;
     }
 }
+
+.hero-section h2 {
+    color: var(--text-dark);
+}

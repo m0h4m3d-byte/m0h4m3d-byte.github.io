@@ -93,9 +93,11 @@ a {
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
+/* add the colour line to the existing block */
 .hero-section h2 {
   font-size: 3.5rem;
   margin-bottom: 1rem;
+  color: var(--white); /*NEW */
 }
 
 .hero-section .tagline {
@@ -330,5 +332,141 @@ section:nth-child(even) {
   }
   .skills-grid, .project-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* the new roles and modifications */
+.hero-role {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.hero-lead {
+  font-size: 1.05rem;
+  max-width: 34rem;
+  margin: 0 auto 1rem;
+}
+
+.hero-proof {
+  font-size: 1rem;
+  max-width: 34rem;
+  margin: 0 auto 1.25rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero-btn-main,
+.hero-btn-ghost {
+  padding: 0.85rem 1.6rem;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-block;
+}
+
+.hero-btn-main{
+  background: var(--accent);
+  color: var(--dark);
+  box-shadow: 1 4px 10px rgba(0,0,0,0.2);
+}
+
+.hero-btn-main:hover {
+  background: #e0a800;
+  transform: translateY(-3px);
+}
+
+.hero-btn-ghost {
+  bordere: 2px solid var(--white);
+  color: var(--white);
+}
+
+.hero-btn-ghost:hover {
+  background: var(--white);
+  color: var(--primary-blue);
+}
+
+.hero-note {
+  font-size: 0.95rem;
+  margin-top: 0;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.project-tags-span {
+  background: #eef2ff;
+  color: #0d2a66;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 50px;
+}
+
+.project-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.project-card {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .project-card {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.6rem 0;
+  }
+  .header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .header h1 {
+    font-size: 0.9rem;
+    line-height: 1.3rem;
+    margin: 0;
+    white-space: nowrap;
+  }
+.h1-long {
+  display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .header h1 {
+    display: none;
+  }
+  .header nav ul {
+    margin: 0 auto;
+  }
+}
+
+html {
+  scroll-padding-top: 110px;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 56px;
   }
 }
