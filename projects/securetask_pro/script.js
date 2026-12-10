@@ -1,193 +1,206 @@
-/* SecureTask Pro vault crypto. No deps. */
-(function (global) {
-  'use strict';
+function main() {
+  const V = window.SecureVault;
+  const $ = (id) => document.getElementById(id);
+  const form = $('vault-form');
+  const passEl = $('passphrase');
+  const confEl = $('passphrase-confirm');
+  const noteEl = $('vault-note');
+  const statusEl = $('vault-status');
+  const submitBtn = $('unlock-btn');
+  const lockBtn = $('lock-btn');
+  const input = $('new-task');
+  const addBtn = $('add-task-btn');
+  const list = $('task-list');
 
-  const ITERATIONS = 600000;
-  const SALT_BYTES = 16;
-  const IV_BYTES = 12;
-  const CHECK_TEXT = 'securetask-pro-check-v1';
-  const STORE_KEY = 'secureTaskVault.v2';
-  const LEGACY_KEY = 'secureTasks';
+  let vault = null;
+  let key = null;
+  let tasks = [];
 
-  function subtle() {
-    if (!global.crypto || !global.crypto.subtle) {
-      throw new Error('No Web Crypto here.');
+  const say = (msg, bad) => {
+    statusEl.textContent = msg;
+    statusEl.className = bad
+      ? 'vault-status bad' : 'vault-status';
+  };
+
+  const uid = () => {
+    if (crypto.randomUUID) {
+      return crypto.randomUUID();
     }
-    return global.crypto.subtle;
-  }
+    return 't' + Date.now() +
+      Math.random().toString(16).slice(2);
+  };
 
-  function toB64(bytes) {
-    const a = new Uint8Array(bytes);
-    let s = '';
-    for (let i = 0; i < a.length; i++) {
-      s += String.fromCharCode(a[i]);
+  const setOpen = (on) => {
+    input.disabled = !on;
+    addBtn.disabled = !on;
+    input.placeholder = on
+      ? 'Add a new secure task...'
+      : 'Unlock the vault to add tasks';
+    form.hidden = on;
+    lockBtn.hidden = !on;
+  };
+
+  const row = (task) => {
+    const li = document.createElement('li');
+    li.className = 'task-item';
+    if (task.done) {
+      li.classList.add('completed');
     }
-    return btoa(s);
-  }
+    const span = document.createElement('span');
+    span.textContent = task.text;
+    const box = document.createElement('div');
+    box.className = 'task-actions';
+    const done = document.createElement('button');
+    done.className = 'complete-btn';
+    done.textContent = task.done
+      ? 'Completed' : 'Complete';
+    done.addEventListener('click', () => {
+      task.done = !task.done;
+      persist();
+    });
+    const del = document.createElement('button');
+    del.className = 'delete-btn';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      tasks = tasks.filter((t) => t !== task);
+      persist();
+    });
+    box.appendChild(done);
+    box.appendChild(del);
+    li.appendChild(span);
+    li.appendChild(box);
+    return li;
+  };
 
-  function fromB64(str) {
-    const bin = atob(str);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      out[i] = bin.charCodeAt(i);
-    }
-    return out;
-  }
+  const render = () => {
+    list.textContent = '';
+    tasks.forEach((t) => list.appendChild(row(t)));
+  };
 
-  function random(n) {
-    const a = new Uint8Array(n);
-    return global.crypto.getRandomValues(a);
-  }
-
-  async function deriveKey(pass, salt, rounds) {
-    const raw = new TextEncoder().encode(pass);
-    const base = await subtle().importKey(
-      'raw', raw, 'PBKDF2', false, ['deriveKey']);
-    const algo = { name: 'AES-GCM', length: 256 };
-    return subtle().deriveKey({
-      name: 'PBKDF2',
-      salt: salt,
-      iterations: rounds,
-      hash: 'SHA-256'
-    }, base, algo, false, ['encrypt', 'decrypt']);
-  }
-
-  async function seal(key, text) {
-    const iv = random(IV_BYTES);
-    const ct = await subtle().encrypt(
-      { name: 'AES-GCM', iv: iv },
-      key,
-      new TextEncoder().encode(text));
-    return { iv: toB64(iv), ct: toB64(ct) };
-  }
-
-  async function open(key, rec) {
-    const pt = await subtle().decrypt(
-      { name: 'AES-GCM', iv: fromB64(rec.iv) },
-      key,
-      fromB64(rec.ct));
-    return new TextDecoder().decode(pt);
-  }
-
-  async function create(pass) {
-    const salt = random(SALT_BYTES);
-    const key = await deriveKey(
-      pass, salt, ITERATIONS);
-    const vault = {
-      v: 2,
-      kdf: {
-        name: 'PBKDF2',
-        hash: 'SHA-256',
-        iterations: ITERATIONS,
-        salt: toB64(salt)
-      },
-      check: await seal(key, CHECK_TEXT),
-      tasks: []
-    };
-    return { vault: vault, key: key };
-  }
-
-  async function unlock(vault, pass) {
-    const kdf = vault.kdf;
-    const key = await deriveKey(
-      pass, fromB64(kdf.salt), kdf.iterations);
-    let probe = null;
+  const persist = async () => {
     try {
-      probe = await open(key, vault.check);
+      await V.saveTasks(vault, key, tasks);
+      render();
     } catch (e) {
-      probe = null;
+      say('Could not save: ' + e.message, true);
     }
-    if (probe !== CHECK_TEXT) {
-      throw new Error('WRONG_PASSPHRASE');
-    }
-    return key;
-  }
+  };
 
-  function read() {
-    const store = global.localStorage;
-    const raw = store.getItem(STORE_KEY);
-    if (!raw) {
-      return null;
-    }
-    try {
-      return JSON.parse(raw);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function write(vault) {
-    global.localStorage.setItem(
-      STORE_KEY, JSON.stringify(vault));
-  }
-
-  function readLegacy() {
-    const store = global.localStorage;
-    const raw = store.getItem(LEGACY_KEY);
-    if (!raw) {
-      return [];
-    }
-    try {
-      const list = JSON.parse(raw);
-      return Array.isArray(list) ? list : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function dropLegacy() {
-    global.localStorage.removeItem(LEGACY_KEY);
-  }
-
-  async function saveTasks(vault, key, tasks) {
-    const sealed = [];
-    for (const t of tasks) {
-      const body = JSON.stringify({
-        text: t.text,
-        done: !!t.done,
-        at: t.at
-      });
-      const rec = await seal(key, body);
-      sealed.push({
-        id: t.id, iv: rec.iv, ct: rec.ct
-      });
-    }
-    vault.tasks = sealed;
-    write(vault);
-  }
-
-  async function loadTasks(vault, key) {
-    const out = [];
-    for (const rec of vault.tasks) {
-      try {
-        const txt = await open(key, rec);
-        const data = JSON.parse(txt);
-        out.push({
-          id: rec.id,
-          text: data.text,
-          done: !!data.done,
-          at: data.at || ''
-        });
-      } catch (e) {
-        /* unreadable records are skipped */
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const pass = passEl.value;
+    if (!vault) {
+      if (pass.length < 12) {
+        say('Use at least 12 characters.', true);
+        return;
+      }
+      if (pass !== confEl.value) {
+        say('The two passphrases differ.', true);
+        return;
       }
     }
-    return out;
-  }
+    submitBtn.disabled = true;
+    say('Working...');
+    try {
+      if (!vault) {
+        const made = await V.create(pass);
+        vault = made.vault;
+        key = made.key;
+        tasks = V.readLegacy().map((t) => ({
+          id: uid(),
+          text: String(t.text || '').trim(),
+          done: !!t.completed,
+          at: new Date().toISOString()
+        })).filter((t) => t.text);
+        await V.saveTasks(vault, key, tasks);
+        V.dropLegacy();
+        const n = tasks.length;
+        const word = n === 1 ? ' task' : ' tasks';
+        say('Vault created. ' + n + word +
+          ' encrypted.');
+      } else {
+        key = await V.unlock(vault, pass);
+        tasks = await V.loadTasks(vault, key);
+        say('Vault unlocked.');
+      }
+      passEl.value = '';
+      confEl.value = '';
+      noteEl.textContent =
+        'Vault is open in this tab. ' +
+        'Locking clears the key from memory.';
+      setOpen(true);
+      render();
+    } catch (e) {
+      key = null;
+      const msg = e.message === 'WRONG_PASSPHRASE'
+        ? 'Wrong passphrase.'
+        : 'Could not open the vault: ' + e.message;
+      say(msg, true);
+    }
+    submitBtn.disabled = false;
+  });
 
-  global.SecureVault = {
-    ITERATIONS: ITERATIONS,
-    STORE_KEY: STORE_KEY,
-    LEGACY_KEY: LEGACY_KEY,
-    create: create,
-    unlock: unlock,
-    seal: seal,
-    open: open,
-    read: read,
-    write: write,
-    saveTasks: saveTasks,
-    loadTasks: loadTasks,
-    readLegacy: readLegacy,
-    dropLegacy: dropLegacy
+  const add = async () => {
+    const text = input.value.trim();
+    if (!text || !key) {
+      return;
+    }
+    tasks.push({
+      id: uid(),
+      text: text,
+      done: false,
+      at: new Date().toISOString()
+    });
+    input.value = '';
+    await persist();
   };
-})(globalThis.window || globalThis);
+
+  addBtn.addEventListener('click', add);
+
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      add();
+    }
+  });
+
+  lockBtn.addEventListener('click', () => {
+    key = null;
+    tasks = [];
+    render();
+    setOpen(false);
+    say('Locked. Tasks stay encrypted on device.');
+    passEl.focus();
+  });
+
+  const boot = () => {
+    if (!V) {
+      say('secure-vault.js did not load.', true);
+      return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      say('This browser has no Web Crypto.', true);
+      return;
+    }
+    vault = V.read();
+    setOpen(false);
+    if (vault) {
+      noteEl.textContent =
+        'This browser holds an encrypted vault. ' +
+        'Enter the passphrase to open it.';
+      confEl.hidden = true;
+      submitBtn.textContent = 'Unlock';
+    } else {
+      noteEl.textContent =
+        'No vault yet. Choose a passphrase of 12 ' +
+        'characters or more. No recovery exists, ' +
+        'so save it in a password manager first.';
+      confEl.hidden = false;
+      submitBtn.textContent = 'Create vault';
+    }
+    render();
+  };
+
+  boot();
+}
+
+document.addEventListener('DOMContentLoaded', main);
