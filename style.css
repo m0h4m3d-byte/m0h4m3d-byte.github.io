@@ -569,11 +569,11 @@ section:nth-child(even) {
   color: var(--accent);
 }
 
-.pyscout-content h3 {
+body .pyscout-content h3 {
   color: var(--text);
 }
 
-.pyscout-content pre {
+body .pyscout-content pre {
   background-color: var(--panel);
   border: 1px solid var(--border);
   color: var(--text);
