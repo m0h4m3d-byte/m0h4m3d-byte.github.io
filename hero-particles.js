@@ -36,7 +36,7 @@
         ringPush: 0.2,
         follow: 0.15,         // how fast the ring chases the mouse
         maxAlpha: 0.85,
-        color: '255, 255, 255'
+        color: '150, 236, 255'
     };
 
     // ------------------------------------------------------- simplex noise 3D
@@ -330,4 +330,5 @@
     sync();
 
     // keep the canvas matched to the hero when the layout changes
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(hero);})();
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(hero);
+})();

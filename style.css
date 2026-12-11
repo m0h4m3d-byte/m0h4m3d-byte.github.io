@@ -1,14 +1,34 @@
 /* ---------------------------
    Root Variables
+   كل الألوان هنا. تغيير اللون من مكان واحد بس.
 ---------------------------- */
 :root {
-  --primary-blue: #0d6efd;
-  --secondary-blue: #6610f2;
-  --dark: #111;
-  --light: #f8f9fa;
-  --white: #fff;
-  --gray: #6c757d;
-  --accent: #ffc107;
+  /* surfaces */
+  --bg: #0A101C;
+  --panel: #111A2B;
+  --panel-2: #18243A;
+  --border: #1E2A3D;
+  --footer-bg: #060B14;
+
+  /* hero gradient */
+  --hero-a: #0A101C;
+  --hero-b: #0B2131;
+  --hero-c: #0C3140;
+
+  /* text */
+  --text: #E6EDF7;
+  --text-strong: #F4F8FF;
+  --text-body: #B9C7DA;
+  --text-soft: #A9BACF;
+  --text-muted: #8CA0B8;
+
+  /* accent */
+  --accent: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-ink: #06121B;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-line: rgba(56, 189, 248, 0.28);
+  --accent-text: #93DDFB;
 
   --font-heading: 'Montserrat', sans-serif;
   --font-body: 'Open Sans', sans-serif;
@@ -32,14 +52,20 @@ html {
 body {
   font-family: var(--font-body);
   line-height: 1.6;
-  color: var(--dark);
-  background: var(--light);
+  color: var(--text);
+  background: var(--bg);
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-heading);
   font-weight: 700;
-  color: var(--dark);
+  color: var(--text);
+}
+
+p {
+  color: var(--text-body);
 }
 
 a {
@@ -61,13 +87,14 @@ a {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: var(--white);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
   padding: 1rem 0;
 }
 
 .header h1 {
   font-size: 1.5rem;
+  color: var(--text);
 }
 
 .header .container {
@@ -84,12 +111,12 @@ a {
 }
 
 .header nav a {
-  color: var(--dark);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
 .header nav a:hover {
-  color: var(--primary-blue);
+  color: var(--accent);
 }
 
 /* ---------------------------
@@ -100,10 +127,10 @@ a {
   overflow: hidden;
   text-align: center;
   padding: 4rem 1rem;
-  background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
-  color: var(--white);
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+  color: var(--text);
   border-radius: 0 0 2rem 2rem;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: none;
 }
 
 .hero-particles {
@@ -116,14 +143,15 @@ a {
   z-index: 0;
 }
 
-.hero-section > *:not(.hero-particles) {
+.hero-section>*:not(.hero-particles) {
   position: relative;
   z-index: 1;
 }
+
 .hero-section h2 {
   font-size: 3.5rem;
   margin-bottom: 1rem;
-  color: var(--white);
+  color: var(--text-strong);
 }
 
 .hero-section .tagline {
@@ -135,18 +163,21 @@ a {
   font-size: 1.35rem;
   font-weight: 600;
   margin-bottom: 1rem;
+  color: var(--text);
 }
 
 .hero-lead {
   font-size: 1.05rem;
   max-width: 34rem;
   margin: 0 auto 1rem;
+  color: var(--text-soft);
 }
 
 .hero-proof {
   font-size: 1rem;
   max-width: 34rem;
   margin: 0 auto 1.25rem;
+  color: var(--text-soft);
 }
 
 .hero-actions {
@@ -168,44 +199,47 @@ a {
 
 .hero-btn-main {
   background: var(--accent);
-  color: var(--dark);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  color: var(--accent-ink);
+  box-shadow: none;
 }
 
 .hero-btn-main:hover {
-  background: #e0a800;
+  background: var(--accent-hover);
+  color: var(--accent-ink);
   transform: translateY(-3px);
 }
 
 .hero-btn-ghost {
-  border: 2px solid var(--white);
-  color: var(--white);
+  border: 2px solid var(--border);
+  color: var(--text);
 }
 
 .hero-btn-ghost:hover {
-  background: var(--white);
-  color: var(--primary-blue);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .hero-note {
   font-size: 0.95rem;
   margin-top: 0;
+  color: var(--text-soft);
 }
 
 .cta-button {
   background: var(--accent);
-  color: var(--dark);
+  color: var(--accent-ink);
   padding: 0.9rem 2rem;
   border-radius: 50px;
   font-weight: 700;
   font-size: 1.1rem;
   display: inline-block;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
   transition: var(--transition);
 }
 
 .cta-button:hover {
-  background: #e0a800;
+  background: var(--accent-hover);
   transform: translateY(-3px);
 }
 
@@ -216,11 +250,15 @@ section h2 {
   font-size: 2rem;
   margin-bottom: 1.5rem;
   text-align: center;
-  color: var(--primary-blue);
+  color: var(--text);
+}
+
+section h2 i {
+  color: var(--accent);
 }
 
 section:nth-child(even) {
-  background: var(--white);
+  background: var(--panel);
   border-radius: 1rem;
   padding: 3rem 1rem;
   margin: 2rem 0;
@@ -246,12 +284,24 @@ section:nth-child(even) {
   gap: 1.5rem;
 }
 
+.skills-grid h3 {
+  color: var(--text);
+}
+
+.skills-grid li {
+  color: var(--text-body);
+}
+
+.skills-grid li i {
+  color: var(--accent);
+}
+
 .skill-card {
-  background: var(--white);
-  border: 1px solid #eee;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 1rem;
   padding: 1.5rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   transition: var(--transition);
 }
 
@@ -285,9 +335,10 @@ section:nth-child(even) {
 .project-card {
   flex: 0 1 calc((100% - 3rem) / 3);
   min-width: 0;
-  background: var(--white);
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 1rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -309,6 +360,14 @@ section:nth-child(even) {
   flex-grow: 1;
 }
 
+.card-content h3 {
+  color: var(--text);
+}
+
+.card-content p {
+  color: var(--text-soft);
+}
+
 .project-tags {
   display: flex;
   flex-wrap: wrap;
@@ -317,8 +376,9 @@ section:nth-child(even) {
 }
 
 .project-tags span {
-  background: #eef2ff;
-  color: #0d2a66;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-text);
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.2rem 0.6rem;
@@ -342,20 +402,23 @@ section:nth-child(even) {
 
 .btn-demo {
   background: var(--accent);
-  color: var(--dark);
+  color: var(--accent-ink);
 }
 
 .btn-demo:hover {
-  background: #e0a800;
+  background: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .btn-github {
-  background: var(--dark);
-  color: var(--white);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .btn-github:hover {
-  background: #333;
+  background: var(--border);
+  color: var(--text);
 }
 
 /* ---------------------------
@@ -375,8 +438,9 @@ section:nth-child(even) {
 }
 
 .contact-button {
-  background: var(--primary-blue);
-  color: var(--white);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 0.8rem 1.5rem;
   border-radius: 50px;
   font-weight: 600;
@@ -385,7 +449,8 @@ section:nth-child(even) {
 
 .contact-button:hover {
   background: var(--accent);
-  color: var(--dark);
+  border-color: var(--accent);
+  color: var(--accent-ink);
   transform: translateY(-3px);
 }
 
@@ -393,11 +458,16 @@ section:nth-child(even) {
    Footer
 ---------------------------- */
 .footer {
-  background: var(--dark);
-  color: #bbb;
+  background: var(--footer-bg);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
   padding: 2rem 1rem;
   text-align: center;
   border-radius: 2rem 2rem 0 0;
+}
+
+.footer p {
+  color: var(--text-muted);
 }
 
 .footer .social-links {
@@ -408,7 +478,7 @@ section:nth-child(even) {
 }
 
 .footer .social-links a {
-  color: #bbb;
+  color: var(--text-muted);
   font-size: 1.4rem;
   transition: var(--transition);
 }
@@ -489,4 +559,22 @@ section:nth-child(even) {
   .header nav ul {
     margin: 0 auto;
   }
+}
+
+/* ---------------------------
+   PyScout page
+   (صفحة المشروع بتستخدم نفس الملف وبتحدد خلفية الكود بنفسها)
+---------------------------- */
+.pyscout-content h1 {
+  color: var(--accent);
+}
+
+.pyscout-content h3 {
+  color: var(--text);
+}
+
+.pyscout-content pre {
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
