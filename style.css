@@ -565,7 +565,7 @@ section:nth-child(even) {
    PyScout page
    (صفحة المشروع بتستخدم نفس الملف وبتحدد خلفية الكود بنفسها)
 ---------------------------- */
-.pyscout-content h1 {
+body .pyscout-content h1 {
   color: var(--accent);
 }
 
