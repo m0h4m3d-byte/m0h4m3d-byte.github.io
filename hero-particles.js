@@ -26,8 +26,8 @@
 
     // ---------------------------------------------------------------- tuning
     var CFG = {
-        pxPerDot: 160,       // one dot per N css pixels of hero area
-        maxDots: 20000,
+        pxPerDot: 1200,       // one dot per N css pixels of hero area
+        maxDots: 2100,
         minDots: 1.0,
         maxDpr: 2,
         ringRadius: 0.175,    // ring size, in hero heights
