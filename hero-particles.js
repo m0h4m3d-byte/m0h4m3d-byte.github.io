@@ -26,9 +26,9 @@
 
     // ---------------------------------------------------------------- tuning
     var CFG = {
-        pxPerDot: 2400,       // one dot per N css pixels of hero area
-        maxDots: 420,
-        minDots: 90,
+        pxPerDot: 160,       // one dot per N css pixels of hero area
+        maxDots: 20000,
+        minDots: 1.0,
         maxDpr: 2,
         ringRadius: 0.175,    // ring size, in hero heights
         ringWidth: 0.107,
@@ -36,6 +36,10 @@
         ringPush: 0.2,
         follow: 0.15,         // how fast the ring chases the mouse
         maxAlpha: 0.85,
+        ambientAlpha: 0.14,
+        ambientMax: 0.34,
+        ringGain: 1.0,
+        lensGain: 0.5,
         color: '150, 236, 255'
     };
 
@@ -105,7 +109,7 @@
     // ------------------------------------------------------------ dimensions
     var width = 0, height = 0, aspect = 1, dpr = 1;
     var dots = [];
-    var levels = 8;
+    var levels = 16;
     var buckets = [];
     for (var b = 0; b < levels; b++) buckets.push([]);
 
@@ -192,8 +196,9 @@
         if (pointerActive) {
             targetX = targetX;
         } else {
-            targetX = noise3(time * 0.33 + 94.234, 0.5, 0.5) * 0.35;
-            targetY = noise3(0.5, time * 0.37 + 21.028, 0.5) * 0.18;
+            var a = time * 0.25;
+            targetX = Math.cos(a) * 0.85 + noise3(time * 0.2, 0.5, 0.5) * 0.06;
+            targetY = Math.sin(a) * 0.45 + noise3(0.5, time * 0.22, 0.5) * 0.05;
         }
         ringX += (targetX - ringX) * CFG.follow;
         ringY += (targetY - ringY) * CFG.follow;
@@ -242,12 +247,14 @@
 
             d.scale += (bright - d.scale) * 0.2;
 
-            var alpha = 0.12 + 0.78 * smoothstep(0.05, 0.3, d.scale);
+            var ambient = CFG.ambientAlpha + (CFG.ambientMax - CFG.ambientAlpha) * smoothstep(0.05, 0.3, d.scale);
+            var ringA = Math.min(1, (ring + inner * CFG.lensGain) * CFG.ringGain);
+            var alpha = Math.min(1, ambient + ringA);
             if (alpha <= 0.01) continue;
 
             var x = ((cx + d.ox * 0.25) / aspect + 0.5) * width;
             var y = (0.5 - (cy + d.oy * 0.25)) * height;
-            var radius = (1.0 + d.scale * 1.15) * d.size;
+            var radius = (0.75 + d.scale * 0.55) * d.size + ringA * 1.4;
 
             var lvl = (alpha * (levels - 1)) | 0;
             if (lvl > levels - 1) lvl = levels - 1;
