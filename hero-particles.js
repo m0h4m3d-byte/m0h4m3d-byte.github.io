@@ -248,7 +248,8 @@
             d.scale += (bright - d.scale) * 0.2;
 
             var ambient = CFG.ambientAlpha + (CFG.ambientMax - CFG.ambientAlpha) * smoothstep(0.05, 0.3, d.scale);
-            var ringA = Math.min(1, (ring + inner * CFG.lensGain) * CFG.ringGain);
+            var gain = pointerActive ? CFG.ringGain : CFG.ringGain * 0.45;
+            var ringA = Math.min(1, (ring + inner * CFG.lensGain) * gain);
             var alpha = Math.min(1, ambient + ringA);
             if (alpha <= 0.01) continue;
 
