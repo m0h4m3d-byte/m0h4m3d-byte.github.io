@@ -26,7 +26,7 @@
 
     // ---------------------------------------------------------------- tuning
     var CFG = {
-        pxPerDot: 1200,       // one dot per N css pixels of hero area
+        pxPerDot: 600,       // one dot per N css pixels of hero area
         maxDots: 2100,
         minDots: 1.0,
         maxDpr: 2,
