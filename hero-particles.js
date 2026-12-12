@@ -256,6 +256,10 @@
             var y = (0.5 - (cy + d.oy * 0.25)) * height;
             var radius = (0.75 + d.scale * 0.55) * d.size + ringA * 1.4;
 
+            var edge = Math.min(x, y, width - x, height - y);
+            alpha = alpha * smoothstep(0, 26, edge);
+            if (alpha <= 0.01) continue;
+
             var lvl = (alpha * (levels - 1)) | 0;
             if (lvl > levels - 1) lvl = levels - 1;
             buckets[lvl].push(x, y, radius);
