@@ -35,7 +35,7 @@
         ringWidth2: 0.05,
         ringPush: 0.2,
         follow: 0.15,         // how fast the ring chases the mouse
-        maxAlpha: 0.85,
+        maxAlpha: 0.90,
         ambientAlpha: 0.14,
         ambientMax: 0.34,
         ringGain: 1.0,
